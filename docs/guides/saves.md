@@ -37,6 +37,7 @@ The game's ⋯ button › **Import save** asks for:
 
 - **A .zip (from Back up saves, or a zipped save folder)**, or
 - **A save folder**: the folder that holds the save's files (like `saves/<title ID>`, or one backup folder).
+- **An NXN Studio desktop save export**: its `.zip` (or folder) with `export.json`, `README.txt` and `save/`, and `save_device/` when the game has a device save. Its `save/` folder is restored as the save and the wrapper files stay out of it; a save folder that already holds such a wrapper is unwrapped at the next start, with the wrapper and any files beside it kept in `<save>.import-wrapper` beside the save.
 
 Both are picked with the system picker, from anywhere the picker reaches. As with a restore, the current save is
 backed up first. A file or folder that cannot be read as a save changes nothing.
