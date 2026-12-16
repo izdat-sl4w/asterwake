@@ -6,6 +6,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +31,8 @@ import java.util.zip.ZipOutputStream;
  *     absolute path, "..", a backslash, a drive letter: zip slip) refuses the whole zip, as do more than {@link #MAX_FILES} files or {@link #MAX_BYTES} bytes.
  *     {@link #importRoot} then names what to restore from: the backup folder beside its manifest (checked against it by SaveStore.source), else the save folder
  *     (its top folder when the zip has only that one, and &lt;folder&gt;_device beside it), and a backup folder copied without its manifest (main/, device/) is laid
- *     out as a save and its device save. The restore itself is SaveStore.restore: the lock, the current save backed up first, the swap.</li>
+ *     out as a save and its device save. An NXN Studio desktop save export (export.json, README.txt and save/, save_device/, save.users beside it) unwraps its
+ *     save/ folder, with save_device/ as its device save. The restore itself is SaveStore.restore: the lock, the current save backed up first, the swap.</li>
  * </ul>
  */
 final class SaveZip {
@@ -195,7 +198,43 @@ final class SaveZip {
         File from = stage;
         if (top.size() == 1 && dirs.size() == 1) from = dirs.get(0);
         else if (top.size() == 2 && dirs.size() == 2 && dirs.get(1).getName().equals(dirs.get(0).getName() + SaveStore.DEVICE_SUFFIX)) from = dirs.get(0);
+        if (nxnStudioExport(from)) return new File(from, "save");   // the desktop app's export wrapper: save/ is the save, save_device/ its device save beside it
         return backupLayout(from);
+    }
+
+    /** Whether dir is an unpacked NXN Studio save export: its export.json and save/ folder at the top (README.txt and save.users sit beside them) */
+    static boolean nxnStudioExport(File dir) {
+        File manifest = new File(dir, "export.json"), save = new File(dir, "save");
+        if (!manifest.isFile() || !save.isDirectory()) return false;
+        try {
+            String s = new String(Files.readAllBytes(manifest.toPath()), StandardCharsets.UTF_8);
+            return s.contains("\"exportedAt\"") && s.contains("\"titleID\"") && s.contains("\"items\"");
+        } catch (IOException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Lays an NXN Studio export wrapper that ended up as the save folder itself (Import save of such an export before save/ was unwrapped) out as a save:
+     * the real main save in save/ moves up into save, its save_device/ (when the export has one and there is no device save yet) becomes &lt;save&gt;_device,
+     * and everything else at the top level (README.txt, export.json, save.users and any files the game wrote beside the wrapper) is kept in a sibling
+     * &lt;save&gt;.import-wrapper[-N]. Returns that folder, or null when save is not such a wrapper. The caller holds the save's lock.
+     */
+    static File repairNxnStudioExport(File save) throws IOException {
+        if (!nxnStudioExport(save)) return null;
+        save = save.getAbsoluteFile();
+        File inner = new File(save, "save"), kept = new File(save.getParentFile(), save.getName() + ".import-wrapper");
+        for (int k = 2; kept.exists(); k++) kept = new File(save.getParentFile(), save.getName() + ".import-wrapper-" + k);
+        if (!kept.mkdirs()) throw new IOException("cannot create " + kept);
+        for (File f : list(save)) {
+            if (f.equals(inner)) continue;
+            if (!f.renameTo(new File(kept, f.getName()))) throw new IOException("cannot move " + f + " to " + kept);
+        }
+        File wrappedDev = new File(kept, "save_device"), dev = SaveStore.device(save);
+        if (wrappedDev.isDirectory() && !dev.exists() && !wrappedDev.renameTo(dev)) throw new IOException("cannot move " + wrappedDev + " to " + dev);
+        for (File f : list(inner)) if (!f.renameTo(new File(save, f.getName()))) throw new IOException("cannot move " + f + " to " + save);
+        if (!inner.delete()) throw new IOException("cannot remove " + inner);
+        return kept;
     }
 
     /** A folder with only main/ (and device/): its parts moved out beside it as a save and its device save; anything else as it is */

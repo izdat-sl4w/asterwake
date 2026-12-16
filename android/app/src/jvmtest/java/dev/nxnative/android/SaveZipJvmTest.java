@@ -58,6 +58,7 @@ public final class SaveZipJvmTest {
         where(t);
         roundTrip(t);
         unpacking(t);
+        nxnStudioExport(t);
         gone();
         System.out.println("ok " + n);
     }
@@ -140,6 +141,56 @@ public final class SaveZipJvmTest {
         SaveZip.unpack(new ByteArrayInputStream(zip(new String[][] {{"b/main/slot0.bin", "a"}, {"b/device/d.bin", "d"}})), s4);
         File r4 = SaveZip.importRoot(s4);
         check(read(new File(r4, "slot0.bin")).equals("a") && read(new File(SaveStore.device(r4), "d.bin")).equals("d"), "a backup folder without its manifest: main/ and device/ laid out as a save " + r4);
+    }
+
+    static void nxnStudioExport(File t) throws IOException {
+        String export = "{\n  \"exportedAt\" : \"2026-12-16T17:40:50Z\",\n  \"format\" : 1,\n  \"game\" : \"Mario Kart World\",\n  \"items\" : [ \"save\", \"save.users\" ],\n  \"titleID\" : \"0400C3F00006E000\"\n}";
+        String wrapper = "Mario Kart World (0400C3F00006E000) save 2026-12-16";
+        // An NXN Studio desktop export zip: a dated folder holding export.json, README.txt, save.users and the save/ (and device/) folders
+        byte[] zip = zip(new String[][] {
+                {wrapper + "/README.txt", "NXN Studio"},
+                {wrapper + "/export.json", export},
+                {wrapper + "/save/Play/account.sav", "real account"},
+                {wrapper + "/save/Reenactors/replay.rp", "replay"},
+                {wrapper + "/save_device/device.bin", "device"},
+                {wrapper + "/save.users", "nxnative-users-2 01\n"}});
+        File st = new File(t, "nxn/stage");
+        SaveZip.unpack(new ByteArrayInputStream(zip), st);
+        File from = SaveZip.importRoot(st);
+        check(from.equals(new File(st, wrapper + "/save")), "an NXN Studio export zip restores from its save/ folder: " + from);
+        File target = new File(t, "nxn/saves/0400C3F00006E000");
+        SaveStore.restore(from, target, new File(t, "nxn/backups"), "20261216-120000");
+        check(read(new File(target, "Play/account.sav")).equals("real account") && read(new File(target, "Reenactors/replay.rp")).equals("replay"),
+                "the NXN Studio export's main save lands directly in the save folder");
+        check(!new File(target, "save").exists() && !new File(target, "export.json").exists() && !new File(target, "README.txt").exists() && !new File(target, "save.users").exists(),
+                "no export wrapper files are restored into the save folder");
+        check(read(new File(SaveStore.device(target), "device.bin")).equals("device"), "the export's save_device/ becomes the device save");
+        // The export wrapper at the top of the staging folder (a picked folder rather than a zip)
+        File flat = new File(t, "nxn/flat");
+        write(new File(flat, "export.json"), export);
+        write(new File(flat, "save/Play/account.sav"), "flat save");
+        check(SaveZip.importRoot(flat).equals(new File(flat, "save")), "an NXN Studio export folder restores from its save/ folder");
+        // A save folder that was restored with the wrapper itself (the bug): repair moves save/ up and keeps the wrapper and game-created files beside it
+        File broken = new File(t, "nxn/broken/0400C3F00006E000");
+        write(new File(broken, "export.json"), export);
+        write(new File(broken, "README.txt"), "NXN Studio");
+        write(new File(broken, "save.users"), "users");
+        write(new File(broken, "save/Play/account.sav"), "real account");
+        write(new File(broken, "Play/account.sav"), "game made beside the wrapper");
+        write(new File(broken, "save_device/device.bin"), "device");
+        check(SaveZip.nxnStudioExport(broken), "the mis-restored wrapper is recognized");
+        File kept = SaveZip.repairNxnStudioExport(broken);
+        check(kept != null && kept.getName().equals("0400C3F00006E000.import-wrapper"), "the wrapper and other files are kept beside the save: " + kept);
+        check(read(new File(broken, "Play/account.sav")).equals("real account") && !new File(broken, "save").exists() && !new File(broken, "export.json").exists(),
+                "the real save is now the save folder");
+        check(read(new File(SaveStore.device(broken), "device.bin")).equals("device"), "the wrapper's device save is moved beside the save");
+        check(read(new File(kept, "Play/account.sav")).equals("game made beside the wrapper") && read(new File(kept, "export.json")).equals(export)
+                && read(new File(kept, "README.txt")).equals("NXN Studio") && read(new File(kept, "save.users")).equals("users"),
+                "the displaced wrapper files and the old save are kept");
+        check(SaveZip.repairNxnStudioExport(broken) == null, "a repaired save is no wrapper any more");
+        File normal = new File(t, "nxn/normal");
+        write(new File(normal, "Play/account.sav"), "normal");
+        check(SaveZip.repairNxnStudioExport(normal) == null && read(new File(normal, "Play/account.sav")).equals("normal"), "a normal save is left alone");
     }
 
     static final class G implements GameList.View {

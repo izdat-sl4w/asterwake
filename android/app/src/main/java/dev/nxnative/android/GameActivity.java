@@ -592,6 +592,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // empty folder instead, and the real save would look deleted (issues 428, 451)
             if (GameFile.saveLocked(dir.isDirectory(), dir.list() != null, dir.canWrite())) throw new SaveLocked(GameFile.saveLockedText(dir.getPath()));
             if (!dir.isDirectory() && !dir.mkdirs() || !dir.canWrite()) throw new IOException("cannot create " + dir);
+            // An NXN Studio desktop export restored as if it were the save folder itself: save/ is the real save, and a game scanning the wrapper's extra folder level overflows its thread stack
+            try {
+                File kept = SaveZip.repairNxnStudioExport(dir);
+                if (kept != null) saveNote = "an NXN Studio export wrapper in the save folder was unwrapped; the wrapper and other files are kept in " + kept;
+            } catch (IOException e) {
+                throw new SaveLocked("The save folder " + dir + " holds an NXN Studio export wrapper and could not be unwrapped: " + e.getMessage());
+            }
             if (chosen != null) { saveHow = isEmpty(dir) ? "chosen, new" : "chosen"; return dir; }
             if (!isEmpty(dir)) { saveHow = "existing"; return dir; }
             if (!isEmpty(priv)) { copyTree(priv, dir); saveHow = "migrated"; return dir; }
