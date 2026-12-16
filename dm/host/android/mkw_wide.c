@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Mario Kart World (Switch 2), main 1.8.0 (build ID d00e4f399e411d0613aa8d26b1c02fef): 3D cameras and 2D layer that follow the picture's shape.
+// Mario Kart World (Switch 2), main 1.8.0 and 1.9.0: 3D cameras and 2D layer that follow the picture's shape. Offsets below are from 1.8.0; see patches.py for both builds.
 //
 // The game draws a 16:9 frame whatever the screen; Game settings > Aspect ratio shows the frame at another shape (DM_VK_PICTURE_ASPECT=<w>:<h>, vka_present.c). See wide_shape.h.
 // Gate frame (entry.S dm_gate): x0..x30 at r[0..30], q0..q31 at r[32 + 2 * n]; a write to a register takes effect when the gate returns.
@@ -30,9 +30,10 @@
 // Not done: the HUD of a split screen is not moved to its half of the picture; a movie keeps its pane's shape only by the pane rule above (no movie detection).
 #include "wide_shape.h"
 
-#define MKW_MAIN_BUILD "d00e4f399e411d0613aa8d26b1c02fef"
+#define MKW_MAIN_180 "d00e4f399e411d0613aa8d26b1c02fef"
+#define MKW_MAIN_190 "f5d2aabbe31e639e38132f8d23aa5e3d"
 #define K169 WS_K169
-#define LAYOUT_STORE_REG 8   // the register of the main+0x8a6d8 store (patches.py): the layout layers' camera list
+#define LAYOUT_STORE_REG 8   // the register of the first camera store in patches.py: the layout layers' camera list
 enum { P_FOVY = 0xa0, P_SIN = 0xa4, P_COS = 0xa8, P_TAN = 0xac, P_ASPECT = 0xb0 };
 
 static ws_cfg_t g_cfg = WS_CFG_INIT;
@@ -41,7 +42,11 @@ static _Atomic unsigned g_nview;
 static _Atomic int g_ui_logged[4];
 static _Thread_local _Alignas(16) unsigned char t_di[0x60];   // a DrawInfo stand-in: the getter reads +0x10..+0x4f only
 
-static double aspect(void) { return ws_aspect(&g_cfg, MKW_MAIN_BUILD, "mkw"); }
+static double aspect(void) {
+    const char *build = dm_main_build();
+    if (strcmp(build, MKW_MAIN_180) && strcmp(build, MKW_MAIN_190)) return 0;
+    return ws_aspect_read(&g_cfg, "mkw");
+}
 
 static void cam(uint64_t *r, int reg) {
     double A = aspect();
