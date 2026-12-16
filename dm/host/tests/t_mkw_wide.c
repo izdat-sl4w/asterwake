@@ -11,12 +11,12 @@ int g_nmod;
 static void (*callbacks[OBS_MAX])(uint64_t *, int);
 void gate_obs_set(int id, void (*fn)(uint64_t *, int)) { assert(id > 0 && id < OBS_MAX); callbacks[id] = fn; }
 
-static void setup(int which, double *A, int *on) {   // which: 0 unset, 1 16:9, 2 other build, 3 21:9, 4 1:1, 5 4:3
+static void setup(int which, double *A, int *on) {   // which: 0 unset, 1 16:9, 2 other build, 3 21:9, 4 1:1, 5 4:3, 6 21:9 on 1.9.0
     g_nmod = 1;
     strcpy(g_mod[0].name, "main");
-    strcpy(g_mod[0].build_id, which == 2 ? "0000" : MKW_MAIN_BUILD);
+    strcpy(g_mod[0].build_id, which == 2 ? "0000" : which == 6 ? MKW_MAIN_190 : MKW_MAIN_180);
     if (which == 0) unsetenv("DM_VK_PICTURE_ASPECT");
-    else setenv("DM_VK_PICTURE_ASPECT", which == 1 ? "16:9" : which == 2 || which == 3 ? "21:9" : which == 4 ? "1:1" : "4:3", 1);
+    else setenv("DM_VK_PICTURE_ASPECT", which == 1 ? "16:9" : which == 4 ? "1:1" : which == 5 ? "4:3" : "21:9", 1);
     *A = which == 4 ? 1.0 : which == 5 ? 4.0 / 3 : 21.0 / 9;
     *on = which >= 3;
 }
@@ -118,12 +118,12 @@ static void ui_case(int which) {
 }
 
 int main(void) {
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 7; i++) {
         pid_t c = fork(); assert(c >= 0);
         if (!c) { cam_case(i); ui_case(i); _exit(0); }
         int st; assert(waitpid(c, &st, 0) == c);
         if (!WIFEXITED(st) || WEXITSTATUS(st)) { fprintf(stderr, "mkw wide case %d failed\n", i); return 1; }
     }
-    puts("mkw wide: 6 shape cases (opt-in, build, 21:9, 1:1, 4:3) of camera, 2D layer and rows passed");
+    puts("mkw wide: 7 shape cases (opt-in, build, 21:9, 1:1, 4:3) of camera, 2D layer and rows passed");
     return 0;
 }

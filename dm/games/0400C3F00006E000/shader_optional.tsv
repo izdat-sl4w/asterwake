@@ -2,3 +2,8 @@
 # 1.8.0 comes two ways with the same main (d00e4f39...): as the base game's own content (version 0, the map's split: 206,326 RomFS files, 11,604 shaders) and as
 # update 917504 over an older base (206,202 files, 11,603 shaders: Forgejo #50's split logs). The update's RomFS lacks this agl compute program; the game cannot ask for it there.
 797e77c2ec4341c5	1.8.0 as version 0 only (agl_common.sharcb in Lib/agl/agl_resource.Nin_Ounce_NVN2.release.sarc, BAHS@0x5c778)
+# The two DrivePassShaderDefault.sharcb records at BAHS@0x91c20 and BAHS@0x91ef8 changed in 1.9.0. Both 1.8.0 layouts can omit the new keys.
+2517a0afc437ffc7	1.8.0 (BAHS@0x91c20)
+87e0056c0f8ce35d	1.8.0 (BAHS@0x91ef8)
+25e5639961cac5cf	1.9.0 (BAHS@0x91c20)
+5bcd52a818b7e6af	1.9.0 (BAHS@0x91ef8)

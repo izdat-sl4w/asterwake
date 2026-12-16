@@ -1,7 +1,7 @@
-# Mario Kart World (Switch 2), 1.8.0: one Application content (version 0) that carries the 1.8.0 code and data, no separate update. In bring-up
+# Mario Kart World (Switch 2), 1.8.0 and 1.9.0. See README.md for the registered dump layouts.
 # Nintendo EPD's engine (sead / agl / gsys, Phive, Havok 2023.2), SDK 21.4.0 built for the Switch 2 (spec Ounce), NVN2; modules main + subsdk0 (NintendoSDK movie 21.4.0)
 # + subsdk1 (nn::ecli, Nintendo's embedded Mono runtime; main imports its allocator) + sdk.
-# Packed from a dump folder (base/). Shaders: Shader/*.Nin_Ounce_NVN2.bfsha.zs (BNSH with Ampere code), as Donkey Kong Bananza.
+# Packed from a dump folder or an archive. Shaders: Shader/*.Nin_Ounce_NVN2.bfsha.zs (BNSH with Ampere code), as Donkey Kong Bananza.
 
 # ---- Identity ----
 title_id	0400C3F00006E000
@@ -17,8 +17,9 @@ pad_layout	full
 # The 1.8.0 dump is version 0 as the earlier base-game dump was, so it takes the v0 row: the earlier build (main 9e244438c3d8ef1c703a6a85ef99c4f0, subsdk0 d39a7a3d44530bb6..., the ecli module
 # that 1.8.0 loads as subsdk1, sdk 90ebba182862b9ec..., SDK 19.3.3) had no build-keyed cuts or host fixes and is not registered any more (README, Builds)
 build	v0	1.8.0	main=d00e4f399e411d0613aa8d26b1c02fef	subsdk0=746302f49f095cfca3d2188423c2bd77	subsdk1=8dec9c0b1bed821364e77b10a07b9a28	sdk=7a68b13d88183767fb9c7babffe89f3d
+build	v983040	1.9.0	main=f5d2aabbe31e639e38132f8d23aa5e3d	subsdk0=746302f49f095cfca3d2188423c2bd77	subsdk1=8dec9c0b1bed821364e77b10a07b9a28	sdk=7a68b13d88183767fb9c7babffe89f3d
 package	v0
-shader_versions	v0
+shader_versions	v0 v983040
 
 # ---- Files ----
 modules	main subsdk0 subsdk1 sdk
@@ -56,6 +57,8 @@ shader_note	Mario Kart World shaders
 # The frame rate cap writes the mode (60: the game's own, 30: 2, 20: 3 with the count 3), so the race keeps full speed at 30 and 20 fps (hle_fpslock.c steps_tick; README, Frame rate cap).
 # The framework is at [[main+0x37c8410]+8] (the race's step loop at main+0x23fd36c reads it there)
 fps_steps	d00e4f399e411d0613aa8d26b1c02fef	0x37c8410	0x8	0x210	0x214
+# 1.9.0: the race loop at main+0x242cd8c reads the framework through the same member; procFrame still reads +0x210 and +0x214.
+fps_steps	f5d2aabbe31e639e38132f8d23aa5e3d	0x37f9b70	0x8	0x210	0x214
 
 # ---- Graphics ----
 # Large block-compressed textures from the game's files kept without their finest level on the Vulkan replay (Android; README, Memory): ported from plumber-racer-2 (MIT,
