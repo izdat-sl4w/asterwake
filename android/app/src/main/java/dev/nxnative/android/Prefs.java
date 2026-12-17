@@ -690,10 +690,13 @@ final class Prefs {
         if (v == null) e.remove(gameKey("ram_saver_level", titleId)); else e.putInt(gameKey("ram_saver_level", titleId), v);
         e.commit();
     }
-    /** Off, unless the game's profile asks for it (game.tsv ram_saver on: Ocarina of Time): then Strong on a device of 8 GB or less (MemTotal at most 9 GiB), On on one of 12 GB */
+    /** Off, unless the game's profile asks for it (game.tsv ram_saver on: Ocarina of Time): then Strong on a device of 8 GB or less (MemTotal at most 9 GiB), On on one of 12 GB.
+     * A matching recommend row (Recommend.RAM_SAVER: off, on or strong) wins over the memory size on every device (e.g. Mario Kart World Strong on an Adreno 740). */
     static int ramSaverDefault(Context c, String titleId) {
         Profile pr = Profile.of(titleId);
         if (pr == null || !pr.ramSaver) return 0;
+        int lv = Recommend.index(Recommend.RAM_LEVELS, rec(c, titleId, Recommend.RAM_SAVER));
+        if (lv >= 0) return lv;
         android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
         if (am == null) return 0;
         android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo();

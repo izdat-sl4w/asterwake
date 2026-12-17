@@ -208,6 +208,7 @@ def skipLayersOf = { String game -> tsvRows(game, 'skip_layers').with { rs -> rs
 def recFacts = ['gpu.vendor', 'gpu.device', 'driver.id', 'driver.version', 'vk.api']
 def recFactPrefixes = ['feature.', 'ext.', 'limit.']
 def recCond = ~/([A-Za-z0-9_.]+)(?:&(0[xX][0-9a-fA-F]+|[0-9]+))?(!=|>=|<=|=|>|<)([0-9A-Za-z_.]+)/
+def ramSaverOf = { String game -> tsvRows(game, 'ram_saver').any { it.size() > 1 && it[1].trim() == 'on' } ? '1' : '' }   // RAM saver starts on for this game on 12 GB or less (ram_saver on; Profile.ramSaver, column 34)
 def recommendOf = { String game ->
     def rows = tsvRows(game, 'recommend')
     if (rows.isEmpty()) return ''
@@ -237,12 +238,13 @@ def recommendOf = { String game ->
             else if (k == 'upscaler') take(dlss ? ['gsr2', 'fsr1', 'bilinear', 'fsr3'] : ['nearest', 'bilinear', 'fsr1', 'native', 'sgsr1'], true)
             else if (k == 'hold60') take(['on', 'off'], stepsOf(game) == '1')
             else if (k == 'fps_cap') take(limited ? ['60', '45', '40', '30', '20'] : ['own', '60', '30', '20', '15'], true)
+            else if (k == 'ram_saver') take(['off', 'on', 'strong'], ramSaverOf(game) == '1')
             else if (k == 'drs') take(['off', '80', '70', '60', '50', '40', '30'], drsOf(game) == '1')
             else if (k == 'vegetation') take(['on', 'off'], !tsvRows(game, 'mesh_vegetation_cut').isEmpty())
             else if (k in ['keep_gpu_up', 'pso_async', 'predict_pipelines', 'skip_query_waits']) take(['on', 'off'], true)
             else if (k == 'skip_layers') take(['on', 'off'], skipLayersOf(game) != '')
             else if (k.startsWith('option.')) take(['on', 'off'], k.substring(7) in opts)
-            else fail("unknown setting $k (res_preset, driver, upscaler, hold60, fps_cap, drs, vegetation, keep_gpu_up, pso_async, predict_pipelines, skip_query_waits, skip_layers, option.<ENV>)")
+            else fail("unknown setting $k (res_preset, driver, upscaler, hold60, fps_cap, drs, vegetation, keep_gpu_up, pso_async, predict_pipelines, skip_query_waits, skip_layers, ram_saver, option.<ENV>)")
         }
         match + '|' + set.join(' ')
     }.join(';') }
@@ -253,7 +255,6 @@ def cheatsOf = { String game -> tsvRows(game, 'cheats').isEmpty() ? '' : '1' }
 def timeOfDayOf = { String game -> tsvRows(game, 'time_of_day').any { it.size() > 1 && it[1].trim() == '1' } ? '1' : '' }   // the Game tab's Time of day row only for profiles whose day/night cycle follows the user clock
 def handheldOf = { String game -> tsvRows(game, 'op_mode').any { it.size() > 1 && it[1].trim() == 'handheld' } ? '1' : '' }   // a profile that starts the game in handheld mode: Console mode's default (Profile.handheld)
 def fpsProfileCapsOf = { String game -> tsvRows(game, 'fps_profile_caps').collect { it[1].trim() }.join() }   // the frame rates the game's own timing plan offers (fps_profile_caps, game.py fps_profile): Profile column 32
-def ramSaverOf = { String game -> tsvRows(game, 'ram_saver').any { it.size() > 1 && it[1].trim() == 'on' } ? '1' : '' }   // RAM saver starts on for this game on 12 GB or less (ram_saver on; Profile.ramSaver, column 34)
 def texSoftOf = { String game -> tsvRows(game, 'tex_soft').any { it.size() > 1 && it[1].trim() == 'on' } ? '1' : '' }   // soft textures by default (tex_soft on): Texture detail's default is Softer (Profile.texSoft, column 33)
 // The timing plans of the games that run on the generic host (a profile made from the dump has no rows of its own): "<title ID>\t<caps>\t<plan>\t<memory>", '\n'
 // between games, in game.py fps_profile's encoding (rows ';', columns ','); Profile.fpsPlan, the launcher's DM_FPS_PROFILE_*. A bundled game's plan is compiled

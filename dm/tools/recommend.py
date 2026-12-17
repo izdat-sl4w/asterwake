@@ -22,6 +22,7 @@ DLSS_MODES = ['gsr2', 'fsr1', 'bilinear', 'fsr3']   # DlssTune.MODE_NAMES' order
 DRS = ['off', '80', '70', '60', '50', '40', '30']   # Prefs.DRS_NAMES' order
 CAPS = ['own', '60', '30', '20', '15']   # Prefs.FPS_CAPS {0, 60, 30, 20, 15}
 PACE = ['60', '45', '40', '30', '20']   # Prefs.PACE_CAPS {0, 45, 40, 30, 20}
+RAM_SAVER = ('off', 'on', 'strong')
 ON_OFF = ['on', 'off']
 
 
@@ -45,7 +46,7 @@ def offered(g):
     limit = g.values('fps_limit')
     limited = any(v[:1] == ['sead'] for v in g.values('fps_decouple')) or bool(limit and limit[0] and limit[0][0] != '0')   # fps_decouple skip keeps the game's own interval: no frame limit
     return {'presets': presets, 'options': opts, 'steps': steps, 'limited': limited, 'dlss': bool(g.values('dlss_standin')), 'drs': bool(g.values('drs_ctl')),
-            'vegetation': bool(g.values('mesh_vegetation_cut')), 'skip_layers': bool(g.values('skip_layers'))}
+            'vegetation': bool(g.values('mesh_vegetation_cut')), 'skip_layers': bool(g.values('skip_layers')), 'ram_saver': bool(g.values('ram_saver'))}
 
 
 def check_row(g, words, o=None):
@@ -73,12 +74,13 @@ def check_row(g, words, o=None):
         elif k == 'upscaler': take(DLSS_MODES if o['dlss'] else UPSCALERS)
         elif k == 'hold60': take(ON_OFF, o['steps'])
         elif k == 'fps_cap': take(PACE if o['limited'] else CAPS)
+        elif k == 'ram_saver': take(RAM_SAVER, o['ram_saver'])
         elif k == 'drs': take(DRS, o['drs'])
         elif k == 'vegetation': take(ON_OFF, o['vegetation'])
         elif k in ('keep_gpu_up', 'pso_async', 'predict_pipelines', 'skip_query_waits'): take(ON_OFF)
         elif k == 'skip_layers': take(ON_OFF, o['skip_layers'])
         elif k.startswith('option.'): take(ON_OFF, k[7:] in o['options'])
-        else: raise Error(f'{where}: unknown setting {k} (res_preset, driver, upscaler, hold60, fps_cap, drs, vegetation, keep_gpu_up, pso_async, predict_pipelines, skip_query_waits, skip_layers, option.<ENV>)')
+        else: raise Error(f'{where}: unknown setting {k} (res_preset, driver, upscaler, hold60, fps_cap, drs, vegetation, keep_gpu_up, pso_async, predict_pipelines, skip_query_waits, skip_layers, ram_saver, option.<ENV>)')
     return match + '|' + ' '.join(sets)
 
 

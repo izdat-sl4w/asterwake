@@ -165,6 +165,19 @@ Phone runs, 2026-11-04 (Honor PNM-N49, android-int f3e8756a + the switch, test a
 - The frame is not GPU-bound even at 1080p: 11.2 ms of GPU in a 29.4 ms frame. The replay's recording (26.6 ms) is the limit, and it also falls with the size (20.6 ms). Open: why recording time follows the render size.
 - rD2 (docked) reached the world-map title and then presented nothing more (fps "--" on the overlay, no `CRASH` line, the log stops after frame 300). The earlier docked run on dd0caa69 crashed at the same map → 3D load (`sig=11` in `memcpy` after `placed memory: 3584 placements`). Docked loads are unrelated to the scale. The crash was a host race, now fixed ([A host read of guest storage that the guest unmaps meanwhile](../../../docs/reference/memory.md#a-host-read-of-guest-storage-that-the-guest-unmaps-meanwhile)). With the fix and the zero-shared images (0465aa1d), three docked runs at the default scale (rC4-rC6, 2026-11-04) and one cut short by another install (rC1) passed the load into the 3D scene with no crash. They ran at 36.0-37.3 game fps in a 2048x1152 crop with 4,352-4,520 MiB of Vulkan memory; the picture was correct (the diner on the desert course). The fix's path ran in each of them: textures whose storage pages are partly unmapped. The crash was intermittent before, so four runs make the fix likely, not proven. The rD2 stall did not come back; its cause is still open.
 
+
+
+### Resolution presets (Android; 1.9.0 and 1.8.0)
+
+The profile offers three Resolution presets (Game settings › Resolution; `res_preset` rows) that all keep the game's own 16:9 composite, camera field of view and 2D layer layout (the aspect rows are not touched):
+
+| preset | window / 3D scene row | 3D scene | relative pixels |
+|---|---|---|---|
+| Quality | `1920x1080` handheld scale 0 | 1920x1080 | 1.00 |
+| Performance | `1706x960` console scale 2 | 1706x960 | 0.79 |
+| Ultra Performance | `1280x720` handheld scale 2 | 1280x720 | 0.44 |
+
+On Adreno 740 (`gpu.vendor=0x5143,gpu.device=0x43050a01`, AYN Thor / Thor Max) the profile recommends Performance; Quality (1080p) and Ultra Performance (720p) stay one tap away on the game's page. Lower presets reduce the 3D scene's pixel count and so GPU and replay work per frame; the HUD and cameras keep their shape.
 ## Memory (Android)
 
 The images were about 3,850 MiB of the phone's Vulkan memory in an earlier run (about 4,300 MiB in all with zero-shared images): 1,410 MiB of them images under 16 MiB, 300 MiB other images of 16 MiB or more, the rest the terrain targets and arrays. `tex_soft` (from plumber-racer-2, MIT, copyright seedds, where it made a race fit an iPhone 18 Pro with `mem_file`) keeps a block-compressed texture from the game's files of at least 512x256, 2D or 2D array with three levels or more, without its finest level: its image starts at level 1, about a quarter of the bytes (`vka_tex.c` "Soft textures", `vka_soft.h`; `DM_VK_TEX_SOFT=0` turns it off). The game copies source textures into its terrain arrays; with that copy skipped, plumber-racer-2's road was purple, so a texture the game copies from is made whole again at that copy and its storage stays whole (`soft_harden`).

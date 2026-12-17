@@ -748,7 +748,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         env.add("DM_VK_PSO_ASYNC=" + (Prefs.psoAsync(this, id) ? 2 : 0));   // Game settings › Background pipelines (an env.txt line of the player's comes later and wins)
         if (Prefs.predictPipelines(this, id)) env.add("DM_VK_PREDICT=1");   // Game settings › Predict unseen pipelines (an owned row: AdvancedSettings.active leaves it out)
         if (Prefs.ramSaver(this, id)) env.add("DM_VK_RAM_SAVER=" + Prefs.ramSaverLevel(this, id));   // Game settings › RAM saver: 1 On (70% of MemTotal for the process, one background compile in play), 2 Strong (also softest textures, fewer pipelines made ahead); env.txt lines win
-        // (Game settings › Texture detail is the Advanced rows DM_VK_TEX_SOFT and DM_VK_TEX_SOFT_LEVELS: they come with the Advanced lines; unset, the profile's tex_soft)
+        {   // Game settings › Texture detail: the profile's tex_soft default or the player's pick (the Advanced lines DM_VK_TEX_SOFT / DM_VK_TEX_SOFT_LEVELS come later and win when own)
+            int td = Prefs.texDetail(this, id);
+            if (td == 0) env.add("DM_VK_TEX_SOFT=0");
+            else { env.add("DM_VK_TEX_SOFT=1"); env.add("DM_VK_TEX_SOFT_LEVELS=" + td); }
+        }
         String padMap = Prefs.padMap(this, id);   // Button mapping (Game settings, Settings): wins over the label swap's A/B for the buttons it names
         if (!padMap.isEmpty()) env.add("DM_PAD_MAP=" + padMap);
         env.add("DM_MOTION_SENS=" + Prefs.motionFactor(this, id));   // Game settings › Controls › Motion sensitivity (the phone's gyro, 50 % unless the player chose; env.txt lines come later and win)
