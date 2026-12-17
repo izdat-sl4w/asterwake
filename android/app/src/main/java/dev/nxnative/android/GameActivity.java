@@ -713,6 +713,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             env.addAll(options);
         }
         Lsfg.env(this, env, npu.mlfg ? null : npu.motion ? motionDll : Lsfg.find(this));   // frame generation: the user's Lossless.dll and the settings
+        if (prof != null && Prefs.gameOption(this, id, "DM_LSFG_OFF")) env.add("DM_LSFG=0");   // Game options › Frame generation off for this game (the main-screen LSFG switch stays for other games; env.txt lines come later and win)
         GameUpscaler.env(this, id, env);   // the Upscaler (Game settings, the in-game panel): the game's own upscaler and the present's scaling
         if (Prefs.drsGame(id)) { int[] drs = Prefs.DRS[Prefs.drs(this, id)]; env.add("DM_DRS=" + drs[0] + "," + drs[1]); }   // dynamic resolution range (Prefs.DRS)
         if (Prefs.fpsLocker(this, id)) env.add("DM_FPSLOCKER=1");

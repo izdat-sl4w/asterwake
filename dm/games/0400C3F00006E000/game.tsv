@@ -85,13 +85,19 @@ graphics_scale	1280x720	2	handheld
 # Resolution presets (Game settings > Resolution; ResPresets): Quality renders the 3D scenes at 1920x1080 (handheld scale 0, the launcher's former default); Performance renders
 # them at 1706x960 (console scale 2, 11 % fewer pixels a side than 1080p, between it and Phone 720p's 1280x720) in the same window; Ultra Performance renders them at 1280x720
 # (handheld scale 2, the profile's Phone 720p row: 33 % fewer pixels a side, the sharpness of the picture falls, not its 16:9 shape, field of view or UI layout). No scene
-# overlay: all use the game's own palette. Recommended on Adreno 740 (gpu.device 0x43050a01, AYN Thor) where the races are GPU-heavy: Performance; Ultra Performance is the
-# player's pick on the game's page when more fps are wanted.
+# overlay: all use the game's own palette. Recommended on Adreno 740 (gpu.device 0x43050a01, AYN Thor / Thor Max), where 150cc races are GPU/heavy: Ultra Performance (720p);
+# Performance and Quality remain one tap away on the game's page.
 res_preset	quality	1920x1080	default	Quality (1080p)
 res_preset	performance	1706x960	default	Performance (1706x960)
 res_preset	ultra	1280x720	default	Ultra Performance (720p)
-# Recommended settings (game.tsv recommend rows; dm/games/README.md "Recommended settings"): Adreno 740 phones (AYN Thor / Thor Max) start on the Performance preset.
-recommend	gpu.vendor=0x5143,gpu.device=0x43050a01	res_preset=performance
+# Recommended settings (game.tsv recommend rows; dm/games/README.md "Recommended settings"): Adreno 740 phones (AYN Thor / Thor Max) start on the Ultra Performance (720p) preset;
+# every phone turns Lossless Scaling frame generation off for this game (its main-screen switch stays for other games), so the game runs at its true frame rate.
+recommend	gpu.vendor=0x5143,gpu.device=0x43050a01	res_preset=ultra
+# Every phone: frame generation off for this game (README.md "Resolution presets": 720p measured 33-46 game fps without LSFG overload; its main-screen switch stays for other games).
+recommend	any	option.DM_LSFG_OFF=on
+
+# ---- Game options ----
+option	DM_LSFG_OFF	Frame generation off	Runs at the game's true frame rate instead of LSFG interpolation (more real fps, less GPU load). The main-screen LSFG setting stays for other games.	restart
 
 # Game settings > Aspect ratio (dm/games/README.md "Aspect ratio without a variant"): the picture shapes the 3D cameras and the 2D layer follow (dm/host/android/mkw_wide.c, patches.py OBS rows).
 # The picture is fitted at that shape (DM_VK_PICTURE_ASPECT) and the cameras take the same ratio; 16:9 stays the default (README.md "Aspect ratio")
