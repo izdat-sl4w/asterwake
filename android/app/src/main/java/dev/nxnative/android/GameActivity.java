@@ -789,6 +789,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (images != null) env.add(images);
         File miiDatabase = MiiStore.database(getFilesDir());
         if (miiDatabase.length() > MiiStore.HEADER_SIZE) env.add("DM_MII_DB=" + miiDatabase.getAbsolutePath());
+        env.addAll(LanPlay.env(this, id));   // Game settings › LAN play (before the user's lines, which win)
         return gpuNote;
     }
     private boolean installingThorDriver;
@@ -1328,6 +1329,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 Native.note("activation: " + activationStatus + ", support=" + supportReady + ", motion session=" + motionSession);
             Native.note("frame generation: " + (Lsfg.on(this) ? "on" : "off") + "; " + Lsfg.note);
             Native.note("texture detail " + Prefs.texDetailNames()[Prefs.texDetail(this, id)] + (Prefs.ramSaver(this, id) ? ", RAM saver " + (Prefs.ramSaverLevel(this, id) > 1 ? "strong" : "on") + " (DM_VK_RAM_SAVER=" + Prefs.ramSaverLevel(this, id) + ")" : ""));
+            if (LanPlay.note(this, id) != null) Native.note(LanPlay.note(this, id));
             Native.note(gpuNote + " (picked in the launcher; a DM_VK_DRIVER line in env.txt wins, the host's [vk] driver line says which ran)");
             Native.note(Recommend.logLine(Prefs.recStates(this, id)));   // each recommended setting with its value and source (yours / recommended / default); env.txt lines come later and win
             if (resNote != null) Native.note(resNote);

@@ -1,6 +1,7 @@
 // friends service unit test: presence is accepted (Twelve Minutes stops its start-up on a failed UserPresence::Initialize, seedds/nxnative#217),
 // while the calls that would reach the service still fail. Expected results are hand-written, not taken from the implementation.
 #include "../hle_friends.c"
+int dm_net_enabled(void) { return 0; }   // standalone: DM_NETWORK off (hle_net_backend.c not linked)
 void hle_bind_system_event(void *g, int autoclear) { (void)g; (void)autoclear; }
 void hle_signal_system_event(void *g) { (void)g; }
 static int checks, fails;

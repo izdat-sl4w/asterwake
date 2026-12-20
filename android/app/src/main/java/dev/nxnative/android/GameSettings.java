@@ -566,6 +566,7 @@ final class GameSettings {
         ModsUi.row(a, g, options::add, again);   // every game: replacement files over the RomFS, and code mods (exefs/, exefs_patches/) built with Build with mods
         if (LinkPlay.has(id))
             options.add(new Ui.Setting(a, "🔗", Tx.s(R.string.game_link_play), v -> LinkPlay.dialog(a, g, again)).value(LinkPlay.label(a, id)).chevron(a));
+        options.add(new Ui.Setting(a, "📡", Tx.s(R.string.game_lan_play), v -> LanPlay.dialog(a, g, again)).value(LanPlay.label(a, id)).chevron(a));
         options.add(Covers.row(a, g, again));
         options.add(new Ui.Setting(a, "🌐", Tx.s(R.string.game_game_language), v -> language(a, g, again)).value(GameLanguage.label(Prefs.gameLang(a, id), phoneTag())).chevron(a));   // not a tester's knob: with the game's options, never folded
         options.add(new Ui.Setting(a, "🔊", Tx.s(R.string.common_volume), v -> volume(a, g, again))

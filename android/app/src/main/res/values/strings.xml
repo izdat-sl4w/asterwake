@@ -354,6 +354,15 @@
     <string name="game_keep_running">Keep running</string>
     <string name="game_less_cpu_a_pass_on">Less CPU a pass on Qualcomm\'s driver</string>
     <string name="game_link_play">Link Play</string>
+    <string name="game_lan_play">LAN play</string>
+    <string name="game_lan_play_enable">Enable LAN play</string>
+    <string name="game_lan_play_intro">Local wireless and LAN play over Wi-Fi or Ethernet. Add the other players\' IPv4 addresses (comma or space separated) when broadcast discovery cannot reach them: Tailscale 100.x addresses, a PC running mkw-recomp with LAN mode, a Mac running NXNative LAN play, or another Asterwake device. Leave empty to use broadcast discovery on the local network.</string>
+    <string name="game_lan_play_local">This device: %1$s</string>
+    <string name="game_lan_play_peers_hint">Other players\' IPv4 addresses (optional)</string>
+    <string name="game_lan_play_note">In Mario Kart World: highlight Local Wireless, hold L + R and click the left stick to open the hidden LAN mode. In Local Wireless (nn::ldn) games, use the game\'s local mode. Applies at the game\'s next start.</string>
+    <string name="game_lan_play_invalid_peer">Enter IPv4 addresses separated by commas or spaces.</string>
+    <string name="game_lan_play_on_peer">On (1 peer)</string>
+    <string name="game_lan_play_on_peers">On (%1$d peers)</string>
     <string name="game_looking_at_the_app_s">Looking at the app\'s storage…</string>
     <string name="game_made_when_first_drawn_may">Only effects in the background: new pipelines may stutter</string>
     <string name="game_lsfg_quality">Quality</string>

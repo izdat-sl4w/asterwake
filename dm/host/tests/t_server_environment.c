@@ -21,6 +21,18 @@ long dm_sk_sendto(int fd, const void *d, unsigned long n, int f, const void *a, 
 int dm_sk_poll(void *fds, uint64_t n, int ms) { (void)fds; (void)n; (void)ms; unexpected++; return -1; }
 int dm_sk_select(int n, const uint64_t *r, const uint64_t *w, const uint64_t *e, const int64_t *tv) { (void)n; (void)r; (void)w; (void)e; (void)tv; unexpected++; return -1; }
 int dm_sk_errno(void) { unexpected++; return 0; }
+int dm_sk_listen(int fd, int b) { (void)fd; (void)b; unexpected++; return -1; }
+int dm_sk_accept(int fd, void *a, unsigned *n) { (void)fd; (void)a; (void)n; unexpected++; return -1; }
+long dm_sk_recvmsg(int fd, void *m, int f) { (void)fd; (void)m; (void)f; unexpected++; return -1; }
+long dm_sk_sendmsg(int fd, const void *m, int f) { (void)fd; (void)m; (void)f; unexpected++; return -1; }
+int dm_net_enabled(void) { return 0; }
+int dm_net_getaddrinfo(const char *h, const char *s, const void *hint, void **res, int layout) { (void)h; (void)s; (void)hint; (void)res; (void)layout; unexpected++; return 4; }
+void dm_net_freeaddrinfo(void *res) { (void)res; }
+const char *dm_net_gai_strerror(int e) { (void)e; return "network unavailable"; }
+void dm_nifm_set_local_mode(int on) { (void)on; }
+void dm_nifm_submit_wait(void) {}
+uint32_t dm_nifm_config(uint32_t *ip, uint32_t *m, uint32_t *g, uint32_t *d0, uint32_t *d1) { (void)ip; (void)m; (void)g; (void)d0; (void)d1; return 0x2A2; }
+uint32_t dm_nifm_primary(uint32_t *ip) { (void)ip; return 0x2A2; }
 extern const struct mach_header_64 _mh_execute_header;
 #define CHECK(c, msg) do { checks++; if (!(c)) { failed++; fprintf(stderr, "FAIL: %s\n", msg); } } while (0)
 static void *hook(const char *name) {

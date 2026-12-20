@@ -317,6 +317,7 @@ final class Prefs {
         SharedPreferences.Editor e = of(c).edit();
         for (String k : GAME_SETTINGS) e.remove(gameKey(k, titleId));
         e.remove(gameKey("lp_mode", titleId));   // Turn Link Play off, retaining the saved host and room for next time.
+        e.remove(gameKey("lan_play", titleId)); e.remove(gameKey("lan_peers", titleId));   // Turn LAN play off and clear its peer list.
         Profile p = Profile.of(titleId);
         if (p != null) {
             for (Profile.Option opt : p.options) e.remove(gameKey("opt_" + opt.env, titleId));
